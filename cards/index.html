@@ -5,327 +5,106 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="cards.css">
-    <style>
-        dl {
-            display: grid;
-            grid-template-columns: 10rem auto;
-        }
-
-        dt {
-            font-weight: bold;
-            margin: 0.25rem;
-            z-index: 1;
-        }
-
-        dt > p {
-            font-weight: normal;
-            font-size: smaller;
-        }
-
-        dd {
-            margin: 0.25rem;
-            z-index: 1;
-        }
-
-@keyframes animate {
-    0%{
-        transform: translateY(0) rotate(0deg);
-        opacity: 1;
-        border-radius: 0;
-    }
-    100%{
-        transform: translateY(-1000px) rotate(720deg);
-        opacity: 0;
-        border-radius: 50%;
-    }
-}
-
-@keyframes animate2 {
-    0%{
-        transform: translateY(0) rotate(0deg);
-        opacity: 1;
-        border-radius: 30%;
-    }
-    100%{
-        transform: translateY(-2000px) rotate(-720deg);
-        opacity: 0;
-        border-radius: 0%;
-    }
-}
-
-@keyframes animate3 {
-    0%{
-        transform: translateY(0) rotate(0deg);
-        opacity: 1;
-        border-radius: 0;
-    }
-    100%{
-        transform: translateY(-1500px) rotate(540deg) scale(1.5);
-        opacity: 0;
-        border-radius: 50%;
-    }
-}
-
-@keyframes hilight {
-    0%{
-    }
-    50%{
-        text-shadow: 0 0 5px rgba(255, 255, 255, 0.5), 0 0 10px rgba(255, 255, 255, 0.3);
-    }
-    100% {
-
-    }
-}
-
-@keyframes winner-winner-chicken-dinner {
-    0%{
-        text-shadow:
-            0 0 4px #ff0000, /* Red */
-            0 0 8px #ff7f00, /* Orange */
-            0 0 12px #ffff00, /* Yellow */
-            0 0 16px #00ff00, /* Green */
-            0 0 20px #0000ff, /* Blue */
-            0 0 24px #4b0082, /* Indigo */
-            0 0 28px #9400d3; /* Violet */
-    }
-    14%{
-        text-shadow:
-            0 0 4px #9400d3, /* Violet */
-            0 0 8px #ff0000, /* Red */
-            0 0 12px #ff7f00, /* Orange */
-            0 0 16px #ffff00, /* Yellow */
-            0 0 20px #00ff00, /* Green */
-            0 0 24px #0000ff, /* Blue */
-            0 0 28px #4b0082; /* Indigo */
-    }
-    28% {
-        text-shadow:
-            0 0 4px #4b0082, /* Indigo */
-            0 0 8px #9400d3, /* Violet */
-            0 0 12px #ff0000, /* Red */
-            0 0 16px #ff7f00, /* Orange */
-            0 0 20px #ffff00, /* Yellow */
-            0 0 24px #00ff00, /* Green */
-            0 0 28px #0000ff; /* Blue */
-    }
-    42% {
-        text-shadow:
-            0 0 4px #0000ff, /* Blue */
-            0 0 8px #4b0082, /* Indigo */
-            0 0 12px #9400d3, /* Violet */
-            0 0 16px #ff0000, /* Red */
-            0 0 20px #ff7f00, /* Orange */
-            0 0 24px #ffff00, /* Yellow */
-            0 0 28px #00ff00; /* Green */
-    }
-    56% {
-        text-shadow:
-            0 0 4px #00ff00, /* Green */
-            0 0 8px #0000ff, /* Blue */
-            0 0 12px #4b0082, /* Indigo */
-            0 0 16px #9400d3, /* Violet */
-            0 0 20px #ff0000, /* Red */
-            0 0 24px #ff7f00, /* Orange */
-            0 0 28px #ffff00; /* Yellow */
-    }
-    70% {
-        text-shadow:
-            0 0 4px #ffff00, /* Yellow */
-            0 0 8px #00ff00, /* Green */
-            0 0 12px #0000ff, /* Blue */
-            0 0 16px #4b0082, /* Indigo */
-            0 0 20px #9400d3, /* Violet */
-            0 0 24px #ff0000, /* Red */
-            0 0 28px #ff7f00; /* Orange */
-    }
-    84% {
-        text-shadow:
-            0 0 4px #ff7f00, /* Orange */
-            0 0 8px #ffff00, /* Yellow */
-            0 0 12px #00ff00, /* Green */
-            0 0 16px #0000ff, /* Blue */
-            0 0 20px #4b0082, /* Indigo */
-            0 0 24px #9400d3, /* Violet */
-            0 0 28px #ff0000; /* Red */
-    }
-    100% {
-        text-shadow:
-            0 0 4px #ff0000, /* Red */
-            0 0 8px #ff7f00, /* Orange */
-            0 0 12px #ffff00, /* Yellow */
-            0 0 16px #00ff00, /* Green */
-            0 0 20px #0000ff, /* Blue */
-            0 0 24px #4b0082, /* Indigo */
-            0 0 28px #9400d3; /* Violet */
-    }
-}
-.place-7-0 {
-    text-shadow:
-            0 0 4px #ff0000, /* Red */
-            0 0 8px #ff7f00, /* Orange */
-            0 0 12px #ffff00, /* Yellow */
-            0 0 16px #00ff00, /* Green */
-            0 0 20px #0000ff, /* Blue */
-            0 0 24px #4b0082, /* Indigo */
-            0 0 28px #9400d3; /* Violet */
-    font-weight: bold;
-    color: #fff; /* Main text color */
-    animation: winner-winner-chicken-dinner 3s linear infinite;
-}
-
-.steve {
-    animation: hilight 5s linear infinite;
-}
-
-.background {
-    position: fixed;
-    width: 100vw;
-    height: 100vh;
-    top: 0;
-    left: 0;
-    margin: 0;
-    padding: 0;
-    background:
-        linear-gradient(45deg, #2b6874 45px, transparent 45px)64px 64px,
-        linear-gradient(45deg, #2b6874 45px, transparent 45px,transparent 91px, #20545e 91px, #20545e 135px, transparent 135px),
-        linear-gradient(-45deg, #2b6874 23px, transparent 23px, transparent 68px,#2b6874 68px,#2b6874 113px,transparent 113px,transparent 158px,#2b6874 158px);
-    background-color:#20545e;
-    background-size: 128px 128px;
-    overflow: hidden;
-}
-.background li {
-    position: absolute;
-    display: block;
-    list-style: none;
-    width: 20px;
-    height: 20px;
-    color:aliceblue;
-    font-weight: 400%;
-    font-size: x-large;
-    background: rgba(255, 255, 255, 0.2);
-    animation: animate 60s linear infinite;
-}
-
-.background li:nth-child(0) {
-    left: 67%;
-    width: 440px;
-    height: 440px;
-    bottom: -440px;
-    animation-delay: 1s;
-}
-.background li:nth-child(1) {
-    left: 31%;
-    width: 433px;
-    height: 433px;
-    bottom: -433px;
-    animation-delay: 7s;
-    animation: animate2 60s linear infinite;
-}
-.background li:nth-child(2) {
-    left: 63%;
-    width: 397px;
-    height: 397px;
-    bottom: -397px;
-    animation-delay: 15s;
-    animation: animate3 60s linear infinite;
-}
-.background li:nth-child(3) {
-    left: 26%;
-    width: 486px;
-    height: 486px;
-    bottom: -486px;
-    animation-delay: 20s;
-    animation: animate2 120s linear infinite;
-}
-    </style>
 </head>
 
 <body>
-    <dl id="players">
-
-    </dl>
-    <div >
-<ul class="background">
-   <li></li>
-   <li></li>
-   <li></li>
-   <li></li>
-</ul>
-    <script type="module" src="./card_analyzer.js"> </script>
+    <dl id="players"></dl>
+    <!-- Favourite's crackle: noise drifting two ways displaces the ring's border (mockup style A). -->
+    <svg width="0" height="0" style="position:absolute">
+        <filter id="zap" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="3" seed="2" result="n1" />
+            <feOffset in="n1" result="o1"><animate attributeName="dy" values="0;120" dur="1.8s" repeatCount="indefinite" /></feOffset>
+            <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="3" seed="7" result="n2" />
+            <feOffset in="n2" result="o2"><animate attributeName="dx" values="120;0" dur="1.8s" repeatCount="indefinite" /></feOffset>
+            <feComposite in="o1" in2="o2" operator="arithmetic" k2="1" k3="1" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="B" />
+        </filter>
+        <!-- Extra strands: other seeds and speeds (same reach), so the see-through layers cross each other. -->
+        <filter id="zap2" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="2" seed="11" result="n" />
+            <feOffset in="n" result="o"><animate attributeName="dx" values="0;-160" dur="1.35s" repeatCount="indefinite" /></feOffset>
+            <feDisplacementMap in="SourceGraphic" in2="o" scale="12" xChannelSelector="G" yChannelSelector="R" />
+        </filter>
+        <filter id="zap3" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="turbulence" baseFrequency="0.025" numOctaves="3" seed="23" result="n" />
+            <feOffset in="n" result="o"><animate attributeName="dy" values="90;0" dur="2.55s" repeatCount="indefinite" /></feOffset>
+            <feDisplacementMap in="SourceGraphic" in2="o" scale="12" xChannelSelector="B" yChannelSelector="G" />
+        </filter>
+    </svg>
+    <div id="fan"></div>
+    <ul class="background">
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+    </ul>
     <script type="module">
         import evaluateHand from "./card_analyzer.js";
-        import renderCard from "./cards.js";
-        const suits = {
-            H: "Hearts",
-            C: "Clubs",
-            S: "Spades",
-            D: "Diamonds"
-        };
-        const ranks = {
-            A: "Ace",
-            K: "King",
-            Q: "Queen",
-            J: "Jack",
-            T: "10"
-        };
+        import { readTable, handOdds, winOdds, toAnalysis, mulberry32, strength, beats, HAND } from "./odds.js";
+        import { renderPlayer, renderFan } from "./view.js";
+        import { slide, dealIn, fanSwap, flyOuts, dealOut, ringState, flies, arcs } from "./motion.js";
 
-        function forAnalysis(card) {
-            if(card === "JOKER") return "JK";
-            if(card.slice(0, -1) === "10") return 'T' + card.at(-1);
-            return card;
+        // UI state lives in params (seeded from the URL on load); clicks change it in memory, never the URL.
+        const params = new URLSearchParams(location.search);
+        const { players: table, deck, top, seed } = readTable(location.search);
+        const players = table.map(({ player, cards }) => {
+            cards = cards.map(c => c.toUpperCase());
+            const held = cards.map(toAnalysis);
+            return { player, cards, held, now: strength(held), analysis: evaluateHand(held), odds: handOdds(held, deck, { rng: mulberry32(seed) }) };
+        }).toSorted((a, b) => beats(b.now, a.now)); // by the hand held now, not its potential
+        // Favourite (best chance to win) and biggest loser (worst), when there's a contest.
+        winOdds(players.map(p => p.held), deck, { rng: mulberry32(seed) }).forEach((w, i) => players[i].win = w);
+        if (players.length > 1) {
+            const by = players.toSorted((a, b) => b.win - a.win);
+            by[0].mark = "fav";
+            if (by.at(-1).win < by[0].win) by.at(-1).mark = "loser";
+            // Rosettes for the top 4 once every card is dealt; until then, pills for expected 2nd–4th.
+            const dealt = players.every(p => p.cards.length >= HAND);
+            by.filter(p => p.mark !== "loser").slice(0, 4).forEach((p, i) => dealt ? p.medal = i : i && (p.place = i));
+            if (dealt && by.at(-1).mark === "loser") by.at(-1).turd = true;
         }
 
-        function describeCard(card) {
-            if(card==="JK") return "Joker";
-            return `${describeRank(card[0])} of ${suits[card[1]]}`;
-        }
+        const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        function describeRank(rank) {
-            return ranks[rank] || rank;
-        }
-
-        function renderAnalysis({category, rank, highCard, kicker, kickers, suit, topPair, secondPair}) {
-            switch(category) {
-                case "Five of a Kind": case "Four of a Kind": case "Three of a Kind": return `${category} - ${describeRank(rank)}s`;
-                case "Full House": return "Full House"
-                case "Pair": return `Pair of ${describeRank(rank)}s`;
-                case "Two Pair": return `Pairs of ${describeRank(topPair)}s and ${describeRank(secondPair)}s`;
-                case "Straight": return `${category} - high of ${describeRank(highCard)}`;
-                case "High Card": return `${describeRank(highCard)}-${(kickers||[]).slice(0,1).map(describeRank)} high`;
-                case "Royal Flush": case "Flush": return `${category} - ${suits[suit]}`;
-                default: console.log("Uhandled Possibility", {category, rank, highCard, kicker, kickers, suit});
+        function render() {
+            const box = document.querySelector("#players");
+            const was = box.querySelector(".chips:not(.closing)");
+            box.innerHTML = players.map((p, i) => renderPlayer(p, i, { open: params.get("open"), top })).join("");
+            if (!calm()) { flies(box.querySelector("dd.loser")); arcs(box.querySelector("dt.fav")); }
+            const now = box.querySelector(".chips");
+            if (!calm() && was?.dataset.player !== now?.dataset.player) {
+                if (now) slide(now, true);
+                const dd = was && box.querySelector(`dd[data-player="${CSS.escape(was.dataset.player)}"]`);
+                if (dd) { dd.after(was); slide(was, false); }
             }
+            const [, who, cat] = (params.get("fan") || "").match(/^(.*):([^:]+)$/) || [];
+            const p = players.find(p => p.player === who);
+            const host = document.querySelector("#fan"), had = host.querySelector(".fan:not(.leaving)");
+            const old = had && ringState(had), scroll = had?.scrollTop;
+            host.innerHTML = p && p.odds.odds.some(o => o.category === cat) ? renderFan(p, cat, { deck, seed, top }) : "";
+            const fan = host.firstElementChild;
+            if (fan && had) fan.scrollTop = scroll;
+            if (calm()) return fan && flyOuts(fan, -1);
+            if (!fan) return had && (host.append(had), dealOut(had, box));
+            if (!had) dealIn(fan, box);
+            else if (had.dataset.player === fan.dataset.player) fanSwap(fan, old);
         }
+        render();
 
-        function renderPlayer({ player, cards, analysis }, index) {
-            return `
-                <dt class="${player.toLowerCase()} place-${cards.length}-${index}">${index+1}. ${player}<p>${renderAnalysis(analysis)}</p></dt>
-                <dd>${cards.map(renderCard).join("")}</dd>
-            `;
-        }
-
-        function normaliseCards(cardsStr) {
-            return cardsStr.toUpperCase().split(',').map(str => str.trim());
-        }
-
-        let params = new URLSearchParams(window.location.search);
-        
-        let players = [
-            ...params.entries()
-                .map(([player, cardsStr]) => {
-                    let cards = normaliseCards(cardsStr);
-
-                    console.log(`Evaluating: ${player}`);
-                    let analysis = evaluateHand(cards.map(forAnalysis));
-                    console.log("analysis", analysis);
-                    
-                    return { player, cards, analysis};
-                })
-        ]
-
-        document.querySelector("#players").innerHTML = players
-            .toSorted((a,b) => (b?.analysis?.priority || 0) - (a?.analysis?.priority || 0))
-            .map(renderPlayer).join("");
+        document.addEventListener("click", e => {
+            const chip = e.target.closest(".chip"), row = e.target.closest(".row");
+            if (chip) {
+                params.set("open", chip.dataset.player);
+                params.set("fan", `${chip.dataset.player}:${chip.dataset.cat}`);
+            } else if (e.target.closest(".fan .x")) {
+                params.delete("fan");
+            } else if (row) {
+                const p = row.dataset.player;
+                params.get("open") === p ? params.delete("open") : params.set("open", p);
+                params.delete("fan");
+            } else return;
+            render();
+        });
     </script>
 </body>
 

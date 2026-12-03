@@ -8,7 +8,7 @@ const suitRenderDetails = {
 
 function renderPips(rank, suit) {
     if (['J', 'Q', 'K', 'Joker'].includes(rank)) {
-        return `<div class="pip"><img src="cards/${rank}${suit}.svg" width=70 /></div>`;
+        return `<div class="pip face"><img src="cards/${rank}${suit}.svg" alt="" /></div>`;
     }
     let count = (rank === 'A') ? 1 : parseInt(rank, 10)
     return `<div class="pip">${suit}</div>`.repeat(count);

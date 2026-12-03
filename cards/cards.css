@@ -57,6 +57,18 @@
     transform: translate(-50%, -43%);
 }
 
+/* Face/joker art: fixed box, no font-dependent line box, so Chrome and Firefox match */
+.pip.face {
+    line-height: 0;
+    transform: translate(-50%, -50%);
+}
+
+.pip.face img {
+    display: block;
+    width: 70px;
+    height: 112px; /* 70 × 480/300, the SVG's viewBox ratio */
+}
+
 .rank-2 .pip:nth-child(1) {
     top: 20%;
     left: 50%;
@@ -349,4 +361,610 @@
     top: 70%;
     left: 50%;
     transform: translate(-50%, -50%) rotate(180deg);
+}
+/* Player rows: tap to expand into odds chips */
+.row {
+    cursor: pointer;
+}
+.row.open {
+    background: #ffffff14;
+}
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #ffffff14;
+    position: relative;
+    z-index: 1;
+}
+.chip {
+    border-radius: 14px;
+    padding: 6px 11px;
+    font:
+        13px system-ui,
+        sans-serif;
+    color: #fff;
+    text-decoration: none;
+    background: #ffffff22;
+    border: 1px solid #ffffff44;
+    cursor: pointer;
+}
+.chip i {
+    font-style: normal;
+    font-weight: 700;
+    margin-left: 4px;
+}
+.chip:hover {
+    background: #ffd54f11;
+}
+.chip.sel {
+    background: #ffd54f;
+    color: #000;
+    border-color: #ffd54f;
+}
+.chip.best {
+    border-style: dashed;
+}
+.tie {
+    font-size: 11px;
+    opacity: 0.7;
+    align-self: center;
+    color: #fff;
+}
+
+/* Player list */
+dl {
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    display: grid;
+    grid-template-columns: 10rem auto;
+}
+
+dt {
+    font-weight: bold;
+    margin: 0.25rem;
+    z-index: 1;
+}
+
+dt > p {
+    font-weight: normal;
+    font-size: smaller;
+}
+
+dd {
+    margin: 0.25rem;
+    z-index: 1;
+}
+
+/* Favourite + biggest loser (design: remoter/files/fav-loser-mockup.html, style A) */
+dl {
+    container-type: inline-size;
+}
+dt .tag {
+    display: inline-block;
+    margin-top: 4px;
+    font:
+        700 10px system-ui,
+        sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 9px;
+}
+dt.fav .tag {
+    background: #ffd54f;
+    color: #000;
+}
+/* Expected 2nd–4th, in the rosettes' metals */
+dt .tag.p1 {
+    background: #d7dde1;
+    color: #000;
+}
+dt .tag.p2 {
+    background: #d99a5c;
+    color: #000;
+}
+dt .tag.p3 {
+    background: #b4ad84;
+    color: #000;
+}
+dt.loser .tag {
+    background: #3a3a2a;
+    color: #b7c46a;
+}
+/* The ring hangs off the dt but spans the whole row (100cqw = the list's width). */
+dt.fav {
+    position: relative;
+    padding: 0.5em;
+}
+dd.fav {
+    padding: 0.5em;
+}
+dt.fav::before,
+dt.fav::after,
+dt.fav .zap {
+    content: "";
+    position: absolute;
+    left: -0.25rem;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    width: 100cqw;
+    box-sizing: border-box;
+    border: 1.75px solid #ffd54f;
+    border-radius: 14px;
+    pointer-events: none;
+}
+/* Three strands of one width, each with its own crackle, and each drifting yellow ↔ white on its own clock. */
+dt.fav .zap {
+    opacity: 0.6;
+    filter: url(#zap2);
+    animation: tint 2.3s ease-in-out -0.8s infinite;
+}
+dt.fav .zap + .zap {
+    opacity: 0.5;
+    filter: url(#zap3);
+    animation-duration: 3.1s;
+    animation-delay: -2.2s;
+}
+dt.fav::before {
+    filter: url(#zap);
+    background: radial-gradient(120% 80% at 80% 0%, #ffd54f22, transparent 60%);
+    animation: tint 1.7s ease-in-out infinite;
+}
+@keyframes tint {
+    50% {
+        border-color: #fff8e0;
+    }
+}
+dt.fav::after {
+    filter: blur(6px);
+    opacity: 0.7;
+    animation: hum 1.6s ease-in-out infinite;
+}
+@keyframes hum {
+    50% {
+        opacity: 0.35;
+    }
+}
+/* Bolts from the ring to a card: the svg sits exactly on the ring (motion.js draws in its box). */
+dt.fav svg.arcs {
+    position: absolute;
+    left: -0.25rem;
+    top: -0.25rem;
+    width: 100cqw;
+    height: calc(100% + 0.5rem);
+    overflow: visible;
+    pointer-events: none;
+    z-index: 3;
+}
+dt.fav svg.arcs path {
+    fill: none !important;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+dt.fav svg.arcs .glow {
+    stroke: #ffd54f;
+    stroke-width: 4px;
+    opacity: 0.6;
+    filter: blur(2px);
+}
+dt.fav svg.arcs .pool {
+    fill: #ffd54f;
+    opacity: 0;
+    filter: blur(14px);
+}
+dt.fav svg.arcs .core {
+    stroke: #fffbe6;
+    stroke-width: 1.2px;
+}
+dd.loser {
+    position: relative;
+    z-index: 2; /* stink rises over the row above */
+}
+dd.loser > .card {
+    filter: saturate(0.6) brightness(0.93);
+}
+/* Thin wisps rising off each of the loser's cards: two per card, staggered so the row never puffs in sync. */
+dd.loser .card::before,
+dd.loser .card::after {
+    content: "";
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 100%;
+    height: 34px;
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: bottom;
+    animation: waft 2.8s ease-out infinite;
+    background: center / 100% 100% no-repeat
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 34' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23c8d86a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 33q-4-5 0-10t0-11 1-10'/%3E%3Cpath d='M42 33q4-5 0-10t0-11-1-9'/%3E%3C/g%3E%3C/svg%3E");
+}
+dd.loser .card::after {
+    animation-delay: 1.4s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 34' preserveAspectRatio='none'%3E%3Cpath d='M29 33q4-5 0-10t0-11-1-10' fill='none' stroke='%23c8d86a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+dd.loser .card:nth-child(3n + 2)::before {
+    animation-delay: 0.5s;
+}
+dd.loser .card:nth-child(3n + 2)::after {
+    animation-delay: 1.9s;
+}
+dd.loser .card:nth-child(3n)::before {
+    animation-delay: 1s;
+}
+dd.loser .card:nth-child(3n)::after {
+    animation-delay: 2.3s;
+}
+@keyframes waft {
+    0% {
+        opacity: 0;
+        transform: translateY(12px) scaleY(0.6);
+    }
+    30% {
+        opacity: 0.75;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-8px) scaleY(1.1);
+    }
+}
+.fly {
+    position: absolute;
+    width: 4px;
+    height: 6px;
+    margin: -3px;
+    background: #111;
+    border-radius: 50%;
+    z-index: 5;
+    transition:
+        left 0.7s cubic-bezier(0.3, 1.6, 0.6, 1),
+        top 0.7s cubic-bezier(0.5, -1.2, 0.5, 1);
+}
+.fly::before,
+.fly::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    width: 4px;
+    height: 3px;
+    border-radius: 50%;
+    background: #fff9;
+    opacity: 0;
+}
+.fly::before {
+    left: -3px;
+}
+.fly::after {
+    right: -3px;
+}
+.fly.air {
+    animation: buzz 0.08s linear infinite;
+}
+.fly.air::before,
+.fly.air::after {
+    opacity: 1;
+    animation: flap 0.05s linear infinite;
+}
+@keyframes buzz {
+    50% {
+        translate: 1px -1px;
+    }
+}
+@keyframes flap {
+    50% {
+        transform: scaleY(0.3);
+    }
+}
+/* Best-in-show rosettes for the expected top 4, shabbier down the order; the loser's is a polished turd. */
+.medal {
+    width: 1.6em;
+    height: 1.9em;
+    vertical-align: -0.6em;
+    margin-left: 0.3em;
+    overflow: visible;
+}
+.medal .twinkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: twinkle 1.8s ease-in-out infinite;
+}
+@keyframes twinkle {
+    0%,
+    60%,
+    100% {
+        transform: scale(0.2);
+        opacity: 0;
+    }
+    80% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    dd.loser .card::before,
+    dd.loser .card::after,
+    dt.fav::after,
+    .medal .twinkle {
+        animation: none;
+    }
+    dd.loser .card::before,
+    dd.loser .card::after {
+        opacity: 0.6;
+    }
+}
+
+/* Background shapes */
+@keyframes animate {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+        border-radius: 0;
+    }
+    100% {
+        transform: translateY(-1000px) rotate(720deg);
+        opacity: 0;
+        border-radius: 50%;
+    }
+}
+
+@keyframes animate2 {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+        border-radius: 30%;
+    }
+    100% {
+        transform: translateY(-2000px) rotate(-720deg);
+        opacity: 0;
+        border-radius: 0%;
+    }
+}
+
+@keyframes animate3 {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+        border-radius: 0;
+    }
+    100% {
+        transform: translateY(-1500px) rotate(540deg) scale(1.5);
+        opacity: 0;
+        border-radius: 50%;
+    }
+}
+
+.background {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    top: 0;
+    left: 0;
+    margin: 0;
+    padding: 0;
+    background:
+        linear-gradient(45deg, #2b6874 45px, transparent 45px) 64px 64px,
+        linear-gradient(
+            45deg,
+            #2b6874 45px,
+            transparent 45px,
+            transparent 91px,
+            #20545e 91px,
+            #20545e 135px,
+            transparent 135px
+        ),
+        linear-gradient(
+            -45deg,
+            #2b6874 23px,
+            transparent 23px,
+            transparent 68px,
+            #2b6874 68px,
+            #2b6874 113px,
+            transparent 113px,
+            transparent 158px,
+            #2b6874 158px
+        );
+    background-color: #20545e;
+    background-size: 128px 128px;
+    overflow: hidden;
+}
+
+.background li {
+    position: absolute;
+    display: block;
+    list-style: none;
+    width: 20px;
+    height: 20px;
+    color: aliceblue;
+    font-size: x-large;
+    background: rgba(255, 255, 255, 0.2);
+    animation: animate 60s linear infinite;
+}
+
+.background li:nth-child(1) {
+    left: 31%;
+    width: 433px;
+    height: 433px;
+    bottom: -433px;
+    animation: animate2 60s linear infinite;
+}
+
+.background li:nth-child(2) {
+    left: 63%;
+    width: 397px;
+    height: 397px;
+    bottom: -397px;
+    animation: animate3 60s linear infinite;
+}
+
+.background li:nth-child(3) {
+    left: 26%;
+    width: 486px;
+    height: 486px;
+    bottom: -486px;
+    animation: animate2 120s linear infinite;
+}
+
+/* Fan overlay (design: remoter/files/odds-draws.html) */
+.fan {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow: auto;
+    background: #20545e;
+    color: #fff;
+    font-family: system-ui, sans-serif;
+}
+.fan .hdr {
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 17px;
+}
+.fan .x {
+    color: #fff;
+    opacity: 0.7;
+    text-decoration: none;
+    cursor: pointer;
+}
+.fan .stage {
+    position: relative;
+    height: 410px;
+    overflow: hidden;
+}
+.fan .ring {
+    position: absolute;
+    left: 50%;
+    top: 205px;
+    width: 0;
+    height: 0;
+}
+.fan .slot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+.fan .slot .card {
+    position: absolute;
+    margin: 0;
+    left: -45px;
+    top: -174px;
+    box-shadow: -1px 0 3px rgba(0, 0, 0, 0.35);
+    filter: brightness(0.5) saturate(0.4);
+}
+.fan .slot.fill .card {
+    top: -184px;
+    filter: brightness(0.78) saturate(0.7);
+}
+.fan .slot.hit .card {
+    top: -196px;
+    filter: none;
+    box-shadow:
+        0 0 0 2px #ffd54f,
+        -1px 0 6px rgba(0, 0, 0, 0.5);
+}
+.fan .hub {
+    position: absolute;
+    left: -54px;
+    top: -54px;
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: #123a41;
+    box-shadow: 0 0 0 3px #ffd54f55;
+    z-index: 9000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.fan .hub b {
+    font-size: 30px;
+    color: #ffd54f;
+}
+.fan .hub span {
+    font-size: 11px;
+    opacity: 0.85;
+}
+.fan .hand {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0 0 40px;
+    position: relative;
+    z-index: 9500; /* sample outs fly over the ring */
+}
+.fan .hand > * {
+    margin-left: -40px !important;
+}
+.fan .hand .card {
+    margin: 0;
+    box-shadow: -1px 0 3px rgba(0, 0, 0, 0.35);
+}
+.fan .hand .key .card {
+    box-shadow:
+        0 0 0 2px #ffd54f,
+        -1px 0 3px rgba(0, 0, 0, 0.35);
+}
+.fan .draw {
+    width: 90px;
+    height: 126px;
+    flex: none;
+    border-radius: 6px;
+    border: 2px dashed #ffffff66;
+    box-sizing: border-box;
+    background: #1d4a53;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: center;
+    font-size: 12px;
+    position: relative;
+    padding-right: 4px;
+}
+.fan .draw:last-child {
+    justify-content: center;
+    padding: 0;
+}
+.fan .draw.out {
+    border: 2px solid #ffd54f;
+    background: #2f5a4a;
+    color: #ffd54f;
+    font-weight: 700;
+    z-index: 2;
+}
+.fan .legend {
+    margin: 10px 12px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    font-size: 12px;
+}
+.fan .legend span {
+    background: #ffffff18;
+    border-radius: 10px;
+    padding: 4px 8px;
+}
+.fan .legend b {
+    color: #ffd54f;
+}
+.fan .note {
+    text-align: center;
+    font-size: 11px;
+    opacity: 0.75;
+    margin: 10px 16px;
+}
+.fan .chips {
+    justify-content: center;
+    background: none;
+}
+.fan .draw .sample {
+    position: absolute;
+    left: -2px;
+    top: -2px;
+    margin: 0;
+    z-index: 3;
 }

@@ -20,8 +20,8 @@ function uniqSortedRanks(cards){
 function hasStraightFromVals(vals, jokers){
   // vals: array of numeric ranks (0-12). Return {ok, high}
   const u = [...new Set(vals)].sort((a,b)=>a-b);
-  // try windows 0..8 then wheel
-  for(let start=0; start<=8; start++){
+  // try windows highest first (T-A down to 2-6), then wheel
+  for(let start=8; start>=0; start--){
     let have=0;
     for(let k=0;k<5;k++) if(u.includes(start+k)) have++;
     if(5-have <= jokers) return {ok:true, high:start+4};
@@ -98,29 +98,17 @@ export function evaluateHand(cards){
     return { category:"Four of a Kind", rank:RANKS[four.rank], kicker: kicker===null?null:RANKS[kicker] };
   }
 
-  // Full House (trip + pair). Consider jokers flexibly.
-  // Try to form trip first (highest), then pair
-  const tripCandidates = [];
-  for(let r=12;r>=0;r--){
-    const have = rc[r]||0;
-    if(have + jokers >= 3) tripCandidates.push(r);
-  }
-  for(const trip of tripCandidates){
-    // consume required jokers for trip
-    const needForTrip = Math.max(0, 3 - (rc[trip]||0));
-    const jokersLeft = Math.max(0, jokers - needForTrip);
-    // try to find pair among others
-    for(let p=12; p>=0; p--){
-      if(p===trip) continue;
-      const haveP = rc[p]||0;
-      if(haveP + jokersLeft >=2) return { category:"Full House", trip:RANKS[trip], pair:RANKS[p] };
-    }
-    // or another trip can serve as pair (if two trips present)
-    for(let p=12;p>=0;p--){
-      if(p===trip) continue;
-      if(rc[p] >= 3) return { category:"Full House", trip:RANKS[trip], pair:RANKS[p] };
-    }
-  }
+  // Two groups of distinct ranks (a >= sizeA, b >= sizeB) sharing the jokers; highest a, then b.
+  const need = (r, n) => Math.max(0, n - (rc[r]||0));
+  const twoGroups = (sizeA, sizeB) => {
+    for(let a=12;a>=0;a--) for(let b=12;b>=0;b--)
+      if(a!==b && need(a,sizeA) + need(b,sizeB) <= jokers) return [a,b];
+    return null;
+  };
+
+  // Full House (trip + pair)
+  const fh = twoGroups(3, 2);
+  if(fh) return { category:"Full House", trip:RANKS[fh[0]], pair:RANKS[fh[1]] };
 
   // Flush
   for(const s of SUITS){
@@ -149,20 +137,9 @@ export function evaluateHand(cards){
   }
 
   // Two Pair
-  // find two distinct ranks that can each reach 2 with jokers split across them
-  const pairRanks = [];
-  let availableJokers = jokers;
-  for(let r=12;r>=0;r--){
-    const have = rc[r]||0;
-    if(have == 2) {
-      pairRanks.push(r);
-    } else if(have + availableJokers >= 2) {
-      pairRanks.push(r);
-      availableJokers--;
-    }
-  }
-  if(pairRanks.length >= 2){
-    const top2 = pairRanks.slice(0,2);
+  const tp = twoGroups(2, 2);
+  if(tp){
+    const top2 = tp;
     // kicker:
     const otherVals = allVals.filter(v=>!top2.includes(v)).sort((a,b)=>b-a);
     return { category:"Two Pair", topPair:RANKS[top2[0]], secondPair:RANKS[top2[1]], kicker: otherVals.length?RANKS[otherVals[0]]:null };
