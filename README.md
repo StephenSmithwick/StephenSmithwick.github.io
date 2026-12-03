@@ -6,6 +6,12 @@ This is a personal static jekyll site which deploys as part of Github Pages: [St
 - Ruby 2.7.6
 - Jekyll + Ruby dependencies in Gemfile
 
+## Git
+To setup git hooks:
+```zsh
+git config core.hooksPath .githooks/
+```
+
 ## To build locally
 - Install build dependencies: just, ruby, pnpm - `brew install rbenv rbenv-gemset pnpm`
 - Add rbenv shims to your path in your rc file (in my `~/.zprofile ` I added `eval "$(rbenv init - zsh)"`).
