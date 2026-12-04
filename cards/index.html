@@ -1,9 +1,16 @@
 <!DOCTYPE html>
 <!-- Example: ?David=10s,7c,8c,6c&Gretchen=5s,Ks,3h,5h&Jenny+(MS)=6d,Js,5h,Kc&Steve=8c,Kd,2c,10d&John=7d,3h,3c,10h&Jim=7d,As,4d,9h&Kate=4h,6d,8h,5c&Tom=As,4c,Joker,Qh&Josephine=Kh,Qd,10c,Joker&Tiffany=9h,3s,8s,4s&Jen+(CO)=8d,Jd,10h,9&Megan=9d,Jc,9s,Ah&Dan=Kd,2d,Ah,Jh -->
-<html>
 
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script type="module">
+        import { decodeState } from "./encoder.js";
+        const params = new URLSearchParams(location.search);
+        const state = params.get("state");
+        if (state) {
+          window.location.search = decodeState(state);
+        }
+      </script>
     <link rel="stylesheet" href="cards.css">
 </head>
 

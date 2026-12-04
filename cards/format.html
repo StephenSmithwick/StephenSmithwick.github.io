@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Format hands</title>
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 1em; max-width: 50em; }
+  textarea { width: 100%; box-sizing: border-box; font: 14px monospace; }
+  #out { word-break: break-all; background: #f4f4f4; padding: .6em; min-height: 2em; }
+  #bad { color: #b00; white-space: pre-wrap; }
+  #encode-out { word-break: break-all; background: #f4f4f4; padding: .6em; min-height: 2em; }
+  #encode-bad { color: #b00; white-space: pre-wrap; }
+  button, a { font-size: 1em; margin-right: 1em; }
+</style>
+</head>
+<body>
+<h3>Paste the email</h3>
+<textarea id="in" rows="12"></textarea>
+<h3>URL:</h3>
+<p id="out"></p>
+<p><button id="copy">Copy</button>
+<p id="bad"></p>
+<h3>Encoded URL:</h3>
+<p id="encode-out"></p>
+<p><button id="encode-copy">Copy</button>
+<script type="module">
+  import { encodeState } from "./encoder.js";
+  const $ = id => document.getElementById(id);
+  // "1.  5c, 8s   Jen (CO)   1" -> cards, name, magic number
+  const line = /^\s*(?:\d+\.)?\s*(\w+(?:\s*,\s*\w+)*)\s+(.+?)\s+(\d+)\s*$/;
+  function update() {
+    const pairs = [], bad = [];
+    for (const l of $("in").value.split("\n")) {
+      if (!l.trim()) continue;
+      const m = l.match(line);
+      if (!m) { bad.push(l.trim()); continue; }
+      pairs.push([`${m[2].replace(/\s+/g, " ")}✨${m[3]}`, m[1].replace(/\s+/g, "")]);
+    }
+    const q = pairs.length ? "?" + pairs.map(p => p.join("=")).join("&") : "";
+    $("out").textContent = q;
+    $("encode-out").textContent = `?state=${encodeState(q)}`;
+    $("bad").textContent = bad.length ? "Skipped:\n" + bad.join("\n") : "";
+  }
+
+  function getUrl(params) {
+    return window.location.origin + "/cards" + params;
+  }
+
+  $("in").oninput = update;
+  $("copy").onclick = () => navigator.clipboard.writeText(getUrl($("out").textContent));
+  $("encode-copy").onclick = () => navigator.clipboard.writeText(getUrl($("encode-out").textContent));
+  update();
+</script>
+</body>
+</html>
