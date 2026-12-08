@@ -24,21 +24,22 @@
 <p id="encode-out"></p>
 <p><button id="encode-copy">Copy</button>
 <script type="module">
-  import { encodeState } from "./encoder.js";
+  import { stateQuery } from "./encoder.js";
   const $ = id => document.getElementById(id);
-  // "1.  5c, 8s   Jen (CO)   1" -> cards, name, magic number
-  const line = /^\s*(?:\d+\.)?\s*(\w+(?:\s*,\s*\w+)*)\s+(.+?)\s+(\d+)\s*$/;
+  // "1.  5c, 8s   Jen (CO)   1" -> cards, name, magic number (trailing, else the leading "1.")
+  const line = /^\s*(?:(\d+)\.)?\s*(\w+(?:\s*,\s*\w+)*)\s+(.+?)(?:\s+(\d+))?\s*$/;
   function update() {
     const pairs = [], bad = [];
     for (const l of $("in").value.split("\n")) {
       if (!l.trim()) continue;
       const m = l.match(line);
       if (!m) { bad.push(l.trim()); continue; }
-      pairs.push([`${m[2].replace(/\s+/g, " ")}✨${m[3]}`, m[1].replace(/\s+/g, "")]);
+      const num = m[4] ?? m[1] ?? pairs.length + 1;
+      pairs.push([`${m[3].replace(/\s+/g, " ")}✨${num}`, m[2].replace(/\s+/g, "")]);
     }
     const q = pairs.length ? "?" + pairs.map(p => p.join("=")).join("&") : "";
     $("out").textContent = q;
-    $("encode-out").textContent = `?state=${encodeState(q)}`;
+    $("encode-out").textContent = stateQuery(q);
     $("bad").textContent = bad.length ? "Skipped:\n" + bad.join("\n") : "";
   }
 
@@ -49,6 +50,7 @@
   $("in").oninput = update;
   $("copy").onclick = () => navigator.clipboard.writeText(getUrl($("out").textContent));
   $("encode-copy").onclick = () => navigator.clipboard.writeText(getUrl($("encode-out").textContent));
+  if (location.hash) $("in").value = decodeURIComponent(location.hash.slice(1));
   update();
 </script>
 </body>
