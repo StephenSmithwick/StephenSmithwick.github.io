@@ -1,117 +1,73 @@
 <!DOCTYPE html>
-<!-- Example: ?David=10s,7c,8c,6c&Gretchen=5s,Ks,3h,5h&Jenny+(MS)=6d,Js,5h,Kc&Steve=8c,Kd,2c,10d&John=7d,3h,3c,10h&Jim=7d,As,4d,9h&Kate=4h,6d,8h,5c&Tom=As,4c,Joker,Qh&Josephine=Kh,Qd,10c,Joker&Tiffany=9h,3s,8s,4s&Jen+(CO)=8d,Jd,10h,9&Megan=9d,Jc,9s,Ah&Dan=Kd,2d,Ah,Jh -->
+<!-- Examples:
+- unencoded: cards?David=10s,7c,8c,6c&Gretchen=5s,Ks,3h,5h&Jenny+(MS)=6d,Js,5h,Kc&Steve=8c,Kd,2c,10d&John=7d,3h,3c,10h&Jim=7d,As,4d,9h&Kate=4h,6d,8h,5c&Tom=As,4c,Joker,Qh&Josephine=Kh,Qd,10c,Joker&Tiffany=9h,3s,8s,4s&Jen+(CO)=8d,Jd,10h,9&Megan=9d,Jc,9s,Ah&Dan=Kd,2d,Ah,Jh
+- Legacy state: cards?state=DrGZpvNlCQawYToopKIMbZtDgkMWN2Ard-228fGIIGkNYhnqlgUf7zE2ot05f9d8Lncx8Fj5k1O7VzQJDP8XhTHB7YtndHpxyeSIIYw0JjKm-m09gMLvS
+- v1 state: cards?v=1&state=QhM_pBPt6u4HiW6zDbkEJo5XbKpw5BRInPZH7t-Memwgd1FngHo5DHjyBK-Jl3l8uiSqcqXf-6mPCYnwhF69do-SZojfVbGs94zePnIrbf8
+-->
 
+<html>
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script type="module">
-        import { decodeParams } from "./encoder.js";
-        const params = new URLSearchParams(location.search);
-        if (params.get("state")) {
-          window.location.search = decodeParams(params);
-        }
-      </script>
-    <link rel="stylesheet" href="cards.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="cards.css">
 </head>
 
 <body>
-    <dl id="players"></dl>
-    <!-- Favourite's crackle: noise drifting two ways displaces the ring's border (mockup style A). -->
-    <svg width="0" height="0" style="position:absolute">
-        <filter id="zap" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="3" seed="2" result="n1" />
-            <feOffset in="n1" result="o1"><animate attributeName="dy" values="0;120" dur="1.8s" repeatCount="indefinite" /></feOffset>
-            <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="3" seed="7" result="n2" />
-            <feOffset in="n2" result="o2"><animate attributeName="dx" values="120;0" dur="1.8s" repeatCount="indefinite" /></feOffset>
-            <feComposite in="o1" in2="o2" operator="arithmetic" k2="1" k3="1" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="B" />
-        </filter>
-        <!-- Extra strands: other seeds and speeds (same reach), so the see-through layers cross each other. -->
-        <filter id="zap2" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="2" seed="11" result="n" />
-            <feOffset in="n" result="o"><animate attributeName="dx" values="0;-160" dur="1.35s" repeatCount="indefinite" /></feOffset>
-            <feDisplacementMap in="SourceGraphic" in2="o" scale="12" xChannelSelector="G" yChannelSelector="R" />
-        </filter>
-        <filter id="zap3" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="turbulence" baseFrequency="0.025" numOctaves="3" seed="23" result="n" />
-            <feOffset in="n" result="o"><animate attributeName="dy" values="90;0" dur="2.55s" repeatCount="indefinite" /></feOffset>
-            <feDisplacementMap in="SourceGraphic" in2="o" scale="12" xChannelSelector="B" yChannelSelector="G" />
-        </filter>
-    </svg>
-    <div id="fan"></div>
-    <ul class="background">
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-    </ul>
-    <script type="module">
-        import evaluateHand from "./card_analyzer.js";
-        import { readTable, handOdds, winOdds, toAnalysis, mulberry32, strength, beats, HAND } from "./odds.js";
-        import { renderPlayer, renderFan } from "./view.js";
-        import { slide, dealIn, fanSwap, flyOuts, dealOut, ringState, flies, arcs } from "./motion.js";
+  <dl id="players"></dl>
+  <!-- Favourite's crackle: noise drifting two ways displaces the ring's border (mockup style A). -->
+  <svg width="0" height="0" style="position:absolute">
+    <filter id="zap" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="3" seed="2" result="n1" />
+      <feOffset in="n1" result="o1">
+        <animate attributeName="dy" values="0;120" dur="1.8s" repeatCount="indefinite" />
+      </feOffset>
+      <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="3" seed="7" result="n2" />
+      <feOffset in="n2" result="o2">
+        <animate attributeName="dx" values="120;0" dur="1.8s" repeatCount="indefinite" />
+      </feOffset>
+      <feComposite in="o1" in2="o2" operator="arithmetic" k2="1" k3="1" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="B" />
+    </filter>
+    <!-- Extra strands: other seeds and speeds (same reach), so the see-through layers cross each other. -->
+    <filter id="zap2" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="2" seed="11" result="n" />
+      <feOffset in="n" result="o">
+        <animate attributeName="dx" values="0;-160" dur="1.35s" repeatCount="indefinite" />
+      </feOffset>
+      <feDisplacementMap in="SourceGraphic" in2="o" scale="12" xChannelSelector="G" yChannelSelector="R" />
+    </filter>
+    <filter id="zap3" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="turbulence" baseFrequency="0.025" numOctaves="3" seed="23" result="n" />
+      <feOffset in="n" result="o">
+        <animate attributeName="dy" values="90;0" dur="2.55s" repeatCount="indefinite" />
+      </feOffset>
+      <feDisplacementMap in="SourceGraphic" in2="o" scale="12" xChannelSelector="B" yChannelSelector="G" />
+    </filter>
+  </svg>
+  <div id="fan"></div>
+  <ul class="background">
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+  </ul>
+  <script type="module">
+    import {renderApp} from "./app.js";
+    import {decodeParamsV0} from "./legacyDecoders.js";
+    import {decodeParams} from "./encoder.js";
 
-        // UI state lives in params (seeded from the URL on load); clicks change it in memory, never the URL.
-        const params = new URLSearchParams(location.search);
-        const { players: table, deck, top, seed } = readTable(location.search);
-        const players = table.map(({ player, cards }) => {
-            cards = cards.map(c => c.toUpperCase());
-            const held = cards.map(toAnalysis);
-            return { player, cards, held, now: strength(held), analysis: evaluateHand(held), odds: handOdds(held, deck, { rng: mulberry32(seed) }) };
-        }).toSorted((a, b) => beats(b.now, a.now)); // by the hand held now, not its potential
-        // Favourite (best chance to win) and biggest loser (worst), when there's a contest.
-        winOdds(players.map(p => p.held), deck, { rng: mulberry32(seed) }).forEach((w, i) => players[i].win = w);
-        if (players.length > 1) {
-            const by = players.toSorted((a, b) => b.win - a.win);
-            by[0].mark = "fav";
-            if (by.at(-1).win < by[0].win) by.at(-1).mark = "loser";
-            // Rosettes for the top 4 once every card is dealt; until then, pills for expected 2nd–4th.
-            const dealt = players.every(p => p.cards.length >= HAND);
-            by.filter(p => p.mark !== "loser").slice(0, 4).forEach((p, i) => dealt ? p.medal = i : i && (p.place = i));
-            if (dealt && by.at(-1).mark === "loser") by.at(-1).turd = true;
-        }
+    function decode(params) {
+      switch (params.get("v")) {
+        case "1": return decodeParams(params);
+      }
+      return decodeParamsV0(params);
+    }
 
-        const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-        function render() {
-            const box = document.querySelector("#players");
-            const was = box.querySelector(".chips:not(.closing)");
-            box.innerHTML = players.map((p, i) => renderPlayer(p, i, { open: params.get("open"), top })).join("");
-            if (!calm()) { flies(box.querySelector("dd.loser")); arcs(box.querySelector("dt.fav")); }
-            const now = box.querySelector(".chips");
-            if (!calm() && was?.dataset.player !== now?.dataset.player) {
-                if (now) slide(now, true);
-                const dd = was && box.querySelector(`dd[data-player="${CSS.escape(was.dataset.player)}"]`);
-                if (dd) { dd.after(was); slide(was, false); }
-            }
-            const [, who, cat] = (params.get("fan") || "").match(/^(.*):([^:]+)$/) || [];
-            const p = players.find(p => p.player === who);
-            const host = document.querySelector("#fan"), had = host.querySelector(".fan:not(.leaving)");
-            const old = had && ringState(had), scroll = had?.scrollTop;
-            host.innerHTML = p && p.odds.odds.some(o => o.category === cat) ? renderFan(p, cat, { deck, seed, top }) : "";
-            const fan = host.firstElementChild;
-            if (fan && had) fan.scrollTop = scroll;
-            if (calm()) return fan && flyOuts(fan, -1);
-            if (!fan) return had && (host.append(had), dealOut(had, box));
-            if (!had) dealIn(fan, box);
-            else if (had.dataset.player === fan.dataset.player) fanSwap(fan, old);
-        }
-        render();
-
-        document.addEventListener("click", e => {
-            const chip = e.target.closest(".chip"), row = e.target.closest(".row");
-            if (chip) {
-                params.set("open", chip.dataset.player);
-                params.set("fan", `${chip.dataset.player}:${chip.dataset.cat}`);
-            } else if (e.target.closest(".fan .x")) {
-                params.delete("fan");
-            } else if (row) {
-                const p = row.dataset.player;
-                params.get("open") === p ? params.delete("open") : params.set("open", p);
-                params.delete("fan");
-            } else return;
-            render();
-        });
-    </script>
+    const params = new URLSearchParams(location.search);
+    if (params.get("state")) {
+      window.location.search = decode(params);
+    } else {
+      renderApp();
+    }
+  </script>
 </body>
-
 </html>
