@@ -18,7 +18,9 @@ import {
   dealOut,
   ringState,
   flies,
+  rain,
   arcs,
+  stars,
 } from "./motion.js";
 
 export function renderApp() {
@@ -55,19 +57,38 @@ export function renderApp() {
       .slice(0, 4)
       .forEach((p, i) => (dealt ? (p.medal = i) : i && (p.place = i)));
     if (dealt && by.at(-1).mark === "loser") by.at(-1).turd = true;
+    // Win odds before each hand's last 2 cards vs now: the biggest drop (25+ points) turns queasy, the biggest lift gets stars.
+    if (players.every((p) => p.held.length > 2)) {
+      const last = players.flatMap((p) => p.held.slice(-2));
+      winOdds(
+        players.map((p) => p.held.slice(0, -2)),
+        [...deck, ...last],
+        { rng: mulberry32(seed) },
+      ).forEach((w, i) => (players[i].before = w));
+      const swing = players.toSorted((a, b) => a.win - a.before - (b.win - b.before));
+      if (swing[0].before - swing[0].win >= 25) swing[0].queasy = true;
+      if (swing.at(-1).win - swing.at(-1).before >= 25) swing.at(-1).lucky = true;
+    }
   }
 
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Headless Chrome crashes on emoji in the favourite's animated row; automated browsers (screenshots) get them stripped.
+  const safe = (html) =>
+    navigator.webdriver ? html.replace(/[\p{Emoji_Presentation}️]/gu, "") : html;
 
   function render() {
     const box = document.querySelector("#players");
     const was = box.querySelector(".chips:not(.closing)");
-    box.innerHTML = players
-      .map((p, i) => renderPlayer(p, i, { open: params.get("open"), top }))
-      .join("");
+    box.innerHTML = safe(
+      players
+        .map((p, i) => renderPlayer(p, i, { open: params.get("open"), top }))
+        .join(""),
+    );
     if (!calm()) {
       flies(box.querySelector("dd.loser"));
+      rain(box.querySelector("dt.loser"));
       arcs(box.querySelector("dt.fav"));
+      stars(box.querySelector("dt.lucky"));
     }
     const now = box.querySelector(".chips");
     if (!calm() && was?.dataset.player !== now?.dataset.player) {

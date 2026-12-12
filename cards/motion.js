@@ -24,6 +24,27 @@ export function flies(hand, n = 3) {
         spot(); setTimeout(hop, Math.random() * 2500);
     }
 }
+// Loser's rain cloud: drifts to and fro over the player's name, drizzling on it.
+export function rain(dt, n = 9) {
+    if (!dt) return;
+    const cloud = document.createElement("div");
+    cloud.className = "cloud";
+    cloud.innerHTML = Array.from({ length: n }, () =>
+        `<i style="left:${8 + Math.random() * 84}%;animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(.6 + Math.random() * .3).toFixed(2)}s"></i>`).join("");
+    dt.append(cloud);
+}
+// Most improved: stars orbit the whole row (name + hand) like a power-up, pulsing as they go.
+export function stars(dt, n = 5) {
+    if (!dt) return;
+    const w = dt.parentElement.clientWidth - 8, h = Math.max(dt.offsetHeight, dt.nextElementSibling?.offsetHeight || 0), steps = 36;
+    const orbit = Array.from({ length: steps + 1 }, (_, k) => { const a = k / steps * 2 * Math.PI;
+        return { transform: `translate(${w / 2 + Math.cos(a) * w / 2}px,${h / 2 + Math.sin(a) * (h / 2 + 6)}px) scale(${1 + .35 * Math.sin(a * 4)})` }; });
+    for (let i = 0; i < n; i++) {
+        const s = document.createElement("i");
+        s.className = "star"; s.textContent = "★"; dt.append(s);
+        s.animate(orbit, { duration: 7000, iterations: Infinity, delay: -i * 7000 / n });
+    }
+}
 // Favourite's arcs: every so often a thin jagged bolt jumps from the ring to a card or the rosette,
 // flickers a few times and is gone. Stop once the row is gone.
 export function arcs(dt) {

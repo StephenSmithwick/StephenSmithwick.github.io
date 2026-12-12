@@ -151,11 +151,16 @@ export function renderPlayer(p, index, { open, top }) {
     : p.place
       ? `<span class="tag p${p.place}">${["", "2nd", "3rd", "4th"][p.place]} · ${fmt(p.win)}</span>`
       : "";
+  const luck = p.queasy
+    ? `<span class="tag luck">🤢 Worst luck · ${fmt(p.before)} → ${fmt(p.win)}</span>`
+    : p.lucky
+      ? `<span class="tag luck up">⭐ Most improved · ${fmt(p.before)} → ${fmt(p.win)}</span>`
+      : "";
   const zaps = mark === "fav" ? `<i class="zap"></i><i class="zap"></i>` : "";
   const badge = p.turd ? TURD : MEDALS[p.medal] || "";
   return `
-        <dt class="row ${cls} ${mark}" data-player="${player}">${index + 1}. ${player}${badge}<p>${renderAnalysis(analysis)}</p>${tag}${zaps}</dt>
-        <dd class="row ${cls} ${mark}" data-player="${player}">${cards.map(renderCard).join("")}</dd>
+        <dt class="row ${cls} ${mark} ${p.lucky ? "lucky" : ""}" data-player="${player}">${index + 1}. ${player}${badge}<p>${renderAnalysis(analysis)}</p>${tag}${luck}${zaps}</dt>
+        <dd class="row ${cls} ${mark} ${p.queasy ? "queasy" : ""}" data-player="${player}">${cards.map(renderCard).join("")}</dd>
         ${cls ? renderChips(p, top) : ""}
     `;
 }

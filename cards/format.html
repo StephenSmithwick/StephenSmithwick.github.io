@@ -24,12 +24,15 @@
 <p id="encode-out"></p>
 <p><button id="encode-copy">Copy</button>
 <script type="module">
-  import { stateQuery } from "./encoder.js";
+  import { encodeParams } from "./encoder.js";
   const $ = id => document.getElementById(id);
   // "1.  5c, 8s   Jen (CO)   1" -> cards, name, magic number (trailing, else the leading "1.")
   const line = /^\s*(?:(\d+)\.)?\s*(\w+(?:\s*,\s*\w+)*)\s+(.+?)(?:\s+(\d+))?\s*$/;
   function update() {
-    const pairs = [], bad = [];
+    $("out").textContent = "";
+    $("encode-out").textContent = "";
+    $("bad").textContent = "";
+    const pairs = [], bad = [], exception = [];
     for (const l of $("in").value.split("\n")) {
       if (!l.trim()) continue;
       const m = l.match(line);
@@ -39,8 +42,13 @@
     }
     const q = pairs.length ? "?" + pairs.map(p => p.join("=")).join("&") : "";
     $("out").textContent = q;
-    $("encode-out").textContent = stateQuery(q);
-    $("bad").textContent = bad.length ? "Skipped:\n" + bad.join("\n") : "";
+    try {
+      $("encode-out").textContent = encodeParams(q);
+      $("bad").textContent = bad.length ? "Skipped:\n" + bad.join("\n") : "";
+    } catch(error) {
+      $("encode-out").textContent = "";
+      $("bad").textContent = error.message;
+    }
   }
 
   function getUrl(params) {

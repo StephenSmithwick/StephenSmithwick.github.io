@@ -3,7 +3,9 @@
 // then written in URL-safe base64. Per player, in order:
 //   more   1 if another player follows (the last one's 0 is free)
 //   count  cards 0-7
-//   cards  a set: how many Jokers, then which other cards (exact combination coding)
+//   cards  how many Jokers, then which other cards, sorted (exact combination coding;
+//          v=2 allows repeats for two decks, v=1 links decode as before)
+//   order  v=3: deal order, as which of the sorted cards left comes next
 //   num    "previous + 1" (likely), else hex digits low first, each with a "more" flag
 //   name   letters weighted by how often they appear in names; word starts are capitalised
 //          by default, a shift flips case, anything else is escaped as a code point
@@ -65,14 +67,17 @@ const C = (n, k) => {
   for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1);
   return Math.round(r);
 };
+// Cards are a set (v1) or, with two decks, a multiset (v2: dup = 1, a card may repeat).
 // Jokers in a hand of n: weight = how many hands have that many, so every hand costs the same.
-const jokers = (n) =>
-  model(Array.from({ length: n + 1 }, (_, j) => C(JOKER, n - j)));
-// Next of r cards still to pick, after card p: symbol s is card p + 1 + s.
-const pick = (p, r) =>
+const jokers = (n, dup) =>
   model(
-    Array.from({ length: JOKER - r - p }, (_, s) =>
-      C(JOKER - 2 - p - s, r - 1),
+    Array.from({ length: n + 1 }, (_, j) => C(JOKER + (n - j - 1) * dup, n - j)),
+  );
+// Next of r cards still to pick, lowest allowed card lo: symbol s is card lo + s.
+const pick = (lo, r, dup) =>
+  model(
+    Array.from({ length: JOKER - lo - (r - 1) * (1 - dup) }, (_, s) =>
+      C(JOKER - lo - s - 1 + (r - 1) * dup, r - 1),
     ),
   );
 
@@ -112,7 +117,48 @@ const fromB64 = (s) =>
 const isWordStart = (prev) =>
   prev === undefined || prev === " " || prev === "(";
 
-export function encodeState(queryStr) {
+// "?Name✨num=cards&..." -> "?v=3&state=..."
+export function encodeParams(queryStr) {
+  const state = encodeState(queryStr);
+  return state && `?v=3&state=${state}`;
+}
+
+// Card readers: v=3 dealt order, v=2 multiset, v=1 set, no v = oldest format (index into cards left).
+const sortedCards = (dup) => (get, count) => {
+  const nj = get(jokers(count, dup)),
+    cards = [];
+  for (let i = 0, lo = 0; i < count - nj; i++) {
+    const c = lo + get(pick(lo, count - nj - i, dup));
+    cards.push(c);
+    lo = c + 1 - dup;
+  }
+  return cards.concat(Array(nj).fill(JOKER));
+};
+const ordered = (get, count) => {
+  const left = sortedCards(1)(get, count);
+  return Array.from({ length: count }, () => left.splice(get(uniform(left.length)), 1)[0]);
+};
+const READERS = {
+  1: sortedCards(0),
+  2: sortedCards(1),
+  3: ordered,
+  "": (get, count) => {
+    const left = [...CARDS.keys()],
+      cards = [];
+    for (let k = 0; k < count; k++) {
+      const c = left[get(uniform(left.length))];
+      cards.push(c);
+      if (c !== JOKER) left.splice(left.indexOf(c), 1);
+    }
+    return cards;
+  },
+};
+
+// ?v=&state= params (any version) -> "?Name✨num=cards&..."
+export const decodeParams = (params) =>
+  decodeState(params.get("state"), READERS[params.get("v") ?? ""]);
+
+function encodeState(queryStr) {
   const clean = queryStr.replace(/^\?/, "");
   if (!clean) return "";
   const ops = [],
@@ -137,12 +183,16 @@ export function encodeState(queryStr) {
     if (p > 0) put(BIT, 1);
     put(COUNT, cards.length);
     const rest = cards.filter((c) => c !== JOKER).sort((a, b) => a - b);
-    put(jokers(cards.length), cards.length - rest.length);
+    put(jokers(cards.length, 1), cards.length - rest.length);
     rest.forEach((c, i) => {
-      if (c === rest[i - 1])
-        throw new Error(`Duplicate card for ${name}: ${CARDS[c]}`);
-      const p = i ? rest[i - 1] : -1;
-      put(pick(p, rest.length - i), c - p - 1);
+      const lo = i ? rest[i - 1] : 0;
+      put(pick(lo, rest.length - i, 1), c - lo);
+    });
+    const sorted = rest.concat(Array(cards.length - rest.length).fill(JOKER));
+    cards.forEach((c) => {
+      const i = sorted.indexOf(c);
+      put(uniform(sorted.length), i);
+      sorted.splice(i, 1);
     });
     if (num === prevNum + 1) put(NEXT, 0);
     else {
@@ -178,20 +228,16 @@ export function encodeState(queryStr) {
   return toB64(encodeBig(ops));
 }
 
-export function decodeState(state) {
+function decodeState(state, readCards) {
   if (!state) return "";
+  if (!readCards) throw new Error("Unknown version");
   const get = decoder(fromB64(state));
   const players = [];
   let prevNum = 0,
     more = true;
   while (more) {
     if (players.length > 1000) throw new Error("Corrupted payload");
-    const count = get(COUNT),
-      nj = get(jokers(count)),
-      cards = [];
-    for (let i = 0, p = -1; i < count - nj; i++)
-      cards.push(CARDS[(p += 1 + get(pick(p, count - nj - i)))]);
-    for (let j = 0; j < nj; j++) cards.push(CARDS[JOKER]);
+    const cards = readCards(get, get(COUNT)).map((c) => CARDS[c]);
     let num = prevNum + 1;
     if (get(NEXT)) {
       num = 0;
